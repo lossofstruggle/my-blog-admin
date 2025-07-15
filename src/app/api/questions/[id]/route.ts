@@ -5,9 +5,9 @@ const prisma = new PrismaClient();
 
 
 
-export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
     try {
-        const id = params.id;
+        const id = (await params).id;
 
         if (!id) {
             return NextResponse.json({ message: "缺少id参数" }, { status: 400 })
@@ -29,9 +29,9 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
     }
 };
 
-export async function DELETE(req: NextRequest, { params }: { params: { id: string } }) {
-    try{    
-        const id = params.id;
+export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+    try {
+        const id = (await params).id;
         if (!id) {
             return NextResponse.json({ message: "缺少id参数" }, { status: 400 })
         }
@@ -41,17 +41,17 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
             }
         })
         return NextResponse.json({ message: "问题删除成功" }, { status: 200 });
-    }catch{
+    } catch {
         return NextResponse.json({ message: "问题删除失败" }, { status: 500 })
-    }finally{
+    } finally {
         await prisma.$disconnect
     }
 }
 
 
-export async function PUT(req: NextRequest, { params }: { params: { id: string } }) {
+export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
     try {
-        const id = params.id;
+        const id = (await params).id;
         const body = await req.json();
         const newQuestion = await prisma.question.update({
             where: {

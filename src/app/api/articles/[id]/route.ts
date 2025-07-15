@@ -3,9 +3,9 @@ import { PrismaClient } from '@prisma/client'
 
 const prisma = new PrismaClient();
 
-export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
     try {
-        const id = params.id;
+        const id = (await params).id;
         if (!id) {
             return NextResponse.json({ error: "缺少id参数" }, { status: 400 })
         }
@@ -23,9 +23,9 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
 }
 
 
-export async function DELETE(req: NextRequest, { params }: { params: { id: string } }) {
+export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
     try {
-        const id = params.id;
+        const id = (await params).id;
         if (!id) {
             return NextResponse.json({ error: "缺少id参数" }, { status: 400 })
         }
@@ -44,9 +44,9 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
 
 };
 
-export async function PUT(req: NextRequest, { params }: { params: { id: string } }) {
+export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
 
-    const id = params.id;
+    const id = (await params).id;
     try {
         const body = await req.json();
         const newArticle = await prisma.article.update({
